@@ -24,27 +24,27 @@ public:
         bool& result,
         const string& word
     ) {
-        // 已经找到了，不继续搜
+        // found now, no need to search, return
         if (result) {
             return;
         }
 
-        // 越界
+        // out of bond
         if (i < 0 || i >= m || j < 0 || j >= n) {
             return;
         }
 
-        // 当前格子已经使用过
+        // current block is already used.
         if (board[i][j] == '#') {
             return;
         }
 
-        // 加入当前字符
+        // add the current char
         temp.push_back(board[i][j]);
 
         // prune
         // We can prune this branch because the current character doesn't match the corresponding character in word.
-        // 当前 temp 的最后一个字符必须和 word 对应位置一样
+        // current word's last location has to be same as the word's last location
         if (
             temp.size() > word.size() ||
             temp.back() != word[temp.size() - 1]
@@ -63,6 +63,7 @@ public:
         // mark visited for memory efficient
         // and not recycle through dfs, after all it is 4 direction
         char original = board[i][j];
+        // use the one has to be marked
         board[i][j] = '#';
 
         for (const auto& location : index) {
