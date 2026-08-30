@@ -9,43 +9,46 @@ using namespace std;
 class Solution {
 public:
     int networkDelayTime(vector<vector<int>>& times, int n, int k) {
-        // setting the staring point
-        auto start = k - 1;
-
-        // set up your own graph
-        vector<vector<pair<int, int>>> graph(n);
-
-        for(auto &e: times){
-            auto u {e[0] - 1}, v {e[1] - 1}, w {e[2]};
-            graph[u].push_back({v, w});
+        // create your own graph
+        vector<vector<pair<int, int>>> graph(n+1, vector<pair<int, int>>{});
+        for(auto &t: times){
+            auto start = t[0], target = t[1], distance = t[2];
+            graph[start].push_back({target, distance});
         }
 
-        vector<int> dist(n, INT_MAX);
-        vector<bool> visited(n, false);
-        dist[start] = 0;
+        // (distance, index) starting with (0, k)
+        priority_queue<pair<int, int>, vector<pair<int, int>>, less<pair<int, int>>> pq{};
+        pq.push({0, k});
 
-        priority_queue<pair<int, int>, vector<pair<int, int>>, greater<pair<int, int>>> pq;
-        pq.push({0, start});
+        vector<int> distances(n + 1, INT_MAX);
+        distances[k] = 0;
 
-        while (!pq.empty()) {
+        vector<bool> visited(n + 1, false);
+
+        while(!pq.empty()){
             auto [d, u] = pq.top(); pq.pop();
 
-            if (visited[u]) continue;
-
-            visited[u] = true;
+            if (visited[u] == true) continue;
+            // this place can be replace with a visited vec
+            // if (d < distances[u]) continue;
 
             for(auto &[v, w]: graph[u]){
-                if (dist[u] + w < dist[v] && visited[v] != true){
-                    dist[v] = dist[u] + w;
-                    pq.push({dist[v], v});
+                auto new_d = d + w;
+
+                if (new_d < distances[v]){
+                    distances[v] = new_d;
+                    pq.push({new_d, v});
                 }
             }
+            visited[u] = true;
         }
 
+
+        // for all nodes has a distance
         int ans = 0;
-        for(int i = 0; i < n; i++){
-            if (visited[i] == false && dist[i] == INT_MAX) return -1;
-            ans = max(ans, dist[i]);
+        for(auto i = 1; i <= n; i++){
+            if (distances[i] == INT_MAX || visited[i] == false) return -1;
+            ans = max(ans, distances[i]);
         }
 
         return ans;
