@@ -10,14 +10,13 @@
  *    u-v no direction
  */
 
- using namespace std;
+using namespace std;
 
  /*
   * we kick off with bfs
   */
   void bfs(vector<vector<int>>& adj_list){
       auto size = adj_list.size();
-
       queue<int> q;
       vector<int> vis(size, 0);
 
